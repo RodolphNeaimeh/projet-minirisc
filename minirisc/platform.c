@@ -79,7 +79,8 @@ int platform_load_program(platform_t *plt, const char *file_name)
         fclose(file);
         return -1;
     }
-
+	
+    /* Le premier octet du fichier est copie a l'offset 0 de la RAM, qui correspond à l'adresse 0x80000000. */
     size_t bytes_read = fread(plt->memory, 1, (size_t)length, file);
     int close_result = fclose(file);
 
@@ -98,12 +99,15 @@ int platform_read(platform_t *plt, platform_access_type_t access_type,
         return -1;
     }
 
+	/* Quand on lit les 32 bits des registres CharOut, ca renvoient 0. On traite ces adresses avant de verifier les bornes de la RAM. */
+
     if (size == 4 &&
         (addr == CHAROUT_CHR || addr == CHAROUT_DEC || addr == CHAROUT_HEX)) {
         *data = 0;
         return 0;
     }
 
+	/* RAM_SIZE_BYTES - size est le dernier offset de depart valide. Pour une lecture de 4 octets, il faut que les 4 octets restent en RAM. */
     if (addr < RAM_BASE || addr - RAM_BASE > RAM_SIZE_BYTES - size) {
         return -1;
     }
@@ -129,6 +133,8 @@ int platform_write(platform_t *plt, platform_access_type_t access_type,
         return -1;
     }
 
+
+/* Une écriture vers CharOut donne une sortie selon l'adresse : caractere a 0x10000000, entier signe en decimal a 0x10000004, ou entier non signe en hexadecimal a 0x10000008. */
      if (addr == CHAROUT_CHR && (size == 1 || size == 4)) {
     return putchar((unsigned char)data) == EOF ? -1 : 0;
 }
