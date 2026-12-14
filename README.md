@@ -1,6 +1,6 @@
 # Projet Mini-RISC
 
-Rodolph Neaimeh — Architecture des ordinateurs
+Rodolph Neaimeh, Architecture des ordinateurs
 
 ## Objectif
 
